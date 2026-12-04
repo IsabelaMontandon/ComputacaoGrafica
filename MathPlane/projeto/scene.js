@@ -4,7 +4,8 @@
 /* Regras das quatro estações. Zero é sempre passagem neutra. */
 const Seasons = (() => {
  const levels = [
- {name:'Verão', label:'SOMA', sign:'+', start:[0,0,0,0,0,0,0,0,0,0], goals:[15,12,18,16,20,14,21,17,23,25]}
+ {name:'Verão', label:'SOMA', sign:'+', start:[0,0,0,0,0,0,0,0,0,0], goals:[15,12,18,16,20,14,21,17,23,25]},
+ {name:'Outono',label:'MULTIPLICAÇÃO',sign:'×',start:[1,1,1,1,1,1,1,1,1,1],goals:[12,18,24,36,30,48,42,54,72,60]}
  ];
  function apply(s,a,b){if(!b)return a;return s===0?a+b:s===1?a*b:s===2?a-b:a/b;}
  function safe(s,a,g){return Array.from({length:9},(_,i)=>i+1).filter(n=>{const b=apply(s,a,n);return s===0?b<=g:s===1?n>1&&b<=g&&g%b===0:s===2?b>=g:n>1&&Number.isInteger(b)&&b>=g&&b%g===0;});}
@@ -663,6 +664,17 @@ for (const [x, y, z, width] of cloudPositions) {
       )
     );
 
+    textures.set("outono chão", await loadTexture("grama-outono.png"));
+    textures.set("outono copa", await loadTexture("folhagem-outono.png"));
+    textures.set("op1-1", await loadTexture("balao-multiplicacao-1.png"));
+    textures.set("op1-2", await loadTexture("balao-multiplicacao-2.png"));
+    textures.set("op1-3", await loadTexture("balao-multiplicacao-3.png"));
+    textures.set("op1-4", await loadTexture("balao-multiplicacao-4.png"));
+    textures.set("op1-5", await loadTexture("balao-multiplicacao-5.png"));
+    textures.set("op1-6", await loadTexture("balao-multiplicacao-6.png"));
+    textures.set("op1-7", await loadTexture("balao-multiplicacao-7.png"));
+    textures.set("op1-8", await loadTexture("balao-multiplicacao-8.png"));
+    textures.set("op1-9", await loadTexture("balao-multiplicacao-9.png"));
     let season = 0;
     // Câmeras
 
