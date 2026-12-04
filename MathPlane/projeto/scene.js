@@ -1,6 +1,16 @@
 "use strict";
 
 (async function () {
+/* Regras das quatro estações. Zero é sempre passagem neutra. */
+const Seasons = (() => {
+ const levels = [
+ {name:'Verão', label:'SOMA', sign:'+', start:[0,0,0,0,0,0,0,0,0,0], goals:[15,12,18,16,20,14,21,17,23,25]}
+ ];
+ function apply(s,a,b){if(!b)return a;return s===0?a+b:s===1?a*b:s===2?a-b:a/b;}
+ function safe(s,a,g){return Array.from({length:9},(_,i)=>i+1).filter(n=>{const b=apply(s,a,n);return s===0?b<=g:s===1?n>1&&b<=g&&g%b===0:s===2?b>=g:n>1&&Number.isInteger(b)&&b>=g&&b%g===0;});}
+ return {levels,apply,safe};
+})();
+
   // Inicialização do WebGL
 
   const canvas = document.querySelector("#scene");
@@ -102,6 +112,7 @@
       uniform float sunEnabled;
       uniform float lampEnabled;
       uniform float nightMode;
+
       uniform float receivesHeadlight;
       uniform float emissive;
       uniform float beam;
@@ -210,6 +221,7 @@
         }
 
         vec3 material = surfaceColor * texel.rgb;
+
 
         if (nightMode > 0.5 && receivesHeadlight < 0.0) {
           ambient = vec3(0.105, 0.13, 0.19);
@@ -542,7 +554,7 @@ for (const [x, y, z, width] of cloudPositions) {
     gl.enable(gl.DEPTH_TEST);
 
     async function loadTexture(file) {
-      const image = await new Promise((resolve, reject) => {
+      let image = await new Promise((resolve, reject) => {
         const img = new Image();
 
         img.onload = () => resolve(img);
@@ -651,6 +663,7 @@ for (const [x, y, z, width] of cloudPositions) {
       )
     );
 
+    let season = 0;
     // Câmeras
 
     const cameras = [
@@ -832,10 +845,12 @@ for (const [x, y, z, width] of cloudPositions) {
           texturedBalloon && (!night || inLitArea);
 
         let textureKey = part.name;
+        const seasonName = ['verao', 'outono', 'inverno', 'primavera'][season];
+        if (textures.has(seasonName + ' ' + part.name)) textureKey = seasonName + ' ' + part.name;
 
         if (texturedBalloon) {
           textureKey = showNumber
-            ? (item.column.numbers[item.row] === 0 ? "balão liso" : "balão " + item.column.numbers[item.row])
+            ? (item.column.numbers[item.row] === 0 ? "balão liso" : (season === 0 ? "balão " + item.column.numbers[item.row] : `op${season}-${item.column.numbers[item.row]}`))
             : "balão liso";
         }
 
@@ -977,10 +992,10 @@ for (const [x, y, z, width] of cloudPositions) {
     const restartButton = document.querySelector("#restart-button");
     const homeButton = document.querySelector("#home-button");
     const initialMenuText = menuText.textContent;
-    const targets = [15, 12, 18, 16, 20, 14, 21, 17, 23, 25];
+    let targets = Seasons.levels[season].goals;
     const resultHome = document.querySelector("#result-home");
     const menuInstructions = document.querySelector("#menu-instructions");
-    function setChallengeStart() { current = 0; }
+    function setChallengeStart() { current = Seasons.levels[season].start[challenge]; }
     let state = "menu";
     let challenge = 0;
     let current = 0;
@@ -993,7 +1008,7 @@ for (const [x, y, z, width] of cloudPositions) {
     let noticeTime = 0;
 
     function updateHUD() {
-      document.querySelector("#operation-label").textContent = "SOMA";
+      document.querySelector("#operation-label").textContent = Seasons.levels[season].label;
       document.querySelector("#challenge-value").textContent = `${challenge + 1} / 10`;
       document.querySelector(".challenge").setAttribute("aria-label", `Desafio ${challenge + 1} de 10`);
       document.querySelector("#current-value").textContent = current;
@@ -1022,7 +1037,7 @@ for (const [x, y, z, width] of cloudPositions) {
       // Zero representa o balão vazio; o valor não é aplicado à operação.
       // A opção de progresso ocupa outra linha e nunca apaga o vazio.
       const safeRow = (passRow + 1 + Math.floor(Math.random() * (heights.length - 1))) % heights.length;
-      const safe = Array.from({ length: Math.min(9, targets[challenge] - current) }, (_, i) => i + 1);
+      const safe = Seasons.safe(season, current, targets[challenge]);
       column.numbers[safeRow] = safe[Math.floor(Math.random() * safe.length)] || 1;
     }
 
@@ -1055,6 +1070,8 @@ for (const [x, y, z, width] of cloudPositions) {
       keys.clear();
       menuTitle.textContent = won ? "Parabéns, piloto!" : "Suas vidas acabaram!";
       const stars = starCount();
+      if(won) { try { const key='mathplane-cg-stars-'+season; localStorage.setItem(key,Math.max(stars,Number(localStorage.getItem(key)||0))); } catch {} }
+      document.querySelector('#season-picker').hidden=true;
       menuText.textContent = "";
       const earnedStars = document.createElement("div");
       earnedStars.className = "result-stars";
@@ -1072,6 +1089,7 @@ for (const [x, y, z, width] of cloudPositions) {
     }
 
     function startGame() {
+      document.querySelector("#season-picker").hidden=true;
       state = "playing";
       pauseMenu.hidden = true;
       pauseButton.disabled = false;
@@ -1103,8 +1121,8 @@ for (const [x, y, z, width] of cloudPositions) {
         updateHUD();
         return;
       }
-      current += value;
-      if (current > targets[challenge]) {
+      current = Seasons.apply(season, current, value);
+      if (season < 2 ? current > targets[challenge] || (season === 1 && targets[challenge] % current !== 0) : current < targets[challenge] || !Number.isInteger(current) || (season === 3 && current % targets[challenge] !== 0)) {
         lives--;
         if (lives === 0) {
           updateHUD();
@@ -1113,7 +1131,7 @@ for (const [x, y, z, width] of cloudPositions) {
         }
         setChallengeStart();
         resetColumns();
-        notify(`Você ultrapassou a meta. Restam ${lives} vidas. Tente de novo a partir de ${current}.`);
+        notify(`O valor passou da meta ou não é inteiro. Restam ${lives} vidas. Tente de novo a partir de ${current}.`);
         updateHUD();
         return;
       }
@@ -1240,6 +1258,8 @@ for (const [x, y, z, width] of cloudPositions) {
       hud.hidden = true;
       message.hidden = true;
       noticeTime = 0;
+      document.querySelector("#season-picker").hidden=false;
+      updateSeasonCards();
       menuTitle.textContent = "Math Plane";
       menuText.textContent = initialMenuText;
       playButton.textContent = "Jogar";
@@ -1250,6 +1270,27 @@ for (const [x, y, z, width] of cloudPositions) {
       playButton.focus();
     }
 
+    function updateSeasonCards() {
+      document.querySelectorAll('[data-season]').forEach((b,i)=>{
+        b.setAttribute('aria-pressed',String(i===season));
+        let stars=0;try{stars=Number(localStorage.getItem('mathplane-cg-stars-'+i)||0)}catch{}
+        b.querySelector('.best-stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+      });
+    }
+    document.querySelectorAll('[data-season]').forEach((button,i)=>button.addEventListener('click',()=>{
+      season=i;
+      // O material branco permite que os PNGs de outono e neve mostrem suas cores.
+      const groundColor = (season === 1 || season === 2) ? [1,1,1] : [126/255,175/255,104/255];
+      for (const part of scene.parts.filter(part => part.name === 'chão')) {
+        for (let v=part.first;v<part.first+part.count;v++) {
+          for(let c=0;c<3;c++) scene.vertices[v*11+3+c]=groundColor[c];
+        }
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(scene.vertices),gl.STATIC_DRAW);
+      targets=Seasons.levels[i].goals; challenge=0; setChallengeStart(); resetColumns(); updateHUD(); updateSeasonCards();
+    }));
+    updateSeasonCards();
     resultHome.addEventListener("click", returnHome);
     playButton.addEventListener("click", startGame);
     pauseButton.addEventListener("click", pauseGame);
