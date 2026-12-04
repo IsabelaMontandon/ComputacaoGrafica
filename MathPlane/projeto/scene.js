@@ -6,7 +6,8 @@ const Seasons = (() => {
  const levels = [
  {name:'Verão', label:'SOMA', sign:'+', start:[0,0,0,0,0,0,0,0,0,0], goals:[15,12,18,16,20,14,21,17,23,25]},
  {name:'Outono',label:'MULTIPLICAÇÃO',sign:'×',start:[1,1,1,1,1,1,1,1,1,1],goals:[12,18,24,36,30,48,42,54,72,60]},
- {name:'Inverno',label:'SUBTRAÇÃO',sign:'−',start:[20,20,21,22,30,18,28,26,25,37],goals:[5,8,3,6,10,4,7,9,2,12]}
+ {name:'Inverno',label:'SUBTRAÇÃO',sign:'−',start:[20,20,21,22,30,18,28,26,25,37],goals:[5,8,3,6,10,4,7,9,2,12]},
+ {name:'Primavera',label:'DIVISÃO',sign:'÷',start:[24,36,48,60,72,81,64,100,90,96],goals:[2,3,4,5,2,3,4,5,3,4]}
  ];
  function apply(s,a,b){if(!b)return a;return s===0?a+b:s===1?a*b:s===2?a-b:a/b;}
  function safe(s,a,g){return Array.from({length:9},(_,i)=>i+1).filter(n=>{const b=apply(s,a,n);return s===0?b<=g:s===1?n>1&&b<=g&&g%b===0:s===2?b>=g:n>1&&Number.isInteger(b)&&b>=g&&b%g===0;});}
@@ -669,6 +670,7 @@ for (const [x, y, z, width] of cloudPositions) {
     textures.set("outono copa", await loadTexture("folhagem-outono.png"));
     textures.set("inverno chão", await loadTexture("neve.png"));
     textures.set("inverno copa", await loadTexture("neve.png"));
+    textures.set("primavera copa", await loadTexture("folhagem-primavera.png"));
     textures.set("op1-1", await loadTexture("balao-multiplicacao-1.png"));
     textures.set("op1-2", await loadTexture("balao-multiplicacao-2.png"));
     textures.set("op1-3", await loadTexture("balao-multiplicacao-3.png"));
@@ -687,6 +689,15 @@ for (const [x, y, z, width] of cloudPositions) {
     textures.set("op2-7", await loadTexture("balao-subtracao-7.png"));
     textures.set("op2-8", await loadTexture("balao-subtracao-8.png"));
     textures.set("op2-9", await loadTexture("balao-subtracao-9.png"));
+    textures.set("op3-1", await loadTexture("balao-divisao-1.png"));
+    textures.set("op3-2", await loadTexture("balao-divisao-2.png"));
+    textures.set("op3-3", await loadTexture("balao-divisao-3.png"));
+    textures.set("op3-4", await loadTexture("balao-divisao-4.png"));
+    textures.set("op3-5", await loadTexture("balao-divisao-5.png"));
+    textures.set("op3-6", await loadTexture("balao-divisao-6.png"));
+    textures.set("op3-7", await loadTexture("balao-divisao-7.png"));
+    textures.set("op3-8", await loadTexture("balao-divisao-8.png"));
+    textures.set("op3-9", await loadTexture("balao-divisao-9.png"));
     let season = 0;
     // Câmeras
 

@@ -127,5 +127,3 @@ body:has(#menu:not([hidden])) .flight-status { display: none; }
 .season b {font-size:18px;} .season-0{background:#d8efbe}.season-1{background:#ffd29b}.season-2{background:#cce9fa}.season-3{background:#ffd6e7}
 .season[aria-pressed="true"]{border-color:#18354b}.best-stars{color:#846000;font-size:22px;letter-spacing:2px}.season:hover{filter:brightness(.96)}
 @media(max-width:600px){.season-picker{grid-template-columns:repeat(2,1fr)}.menu-card{padding:20px}.menu h1{font-size:32px}}
-
-.season:disabled{opacity:.45;cursor:default;filter:grayscale(.4)}
